@@ -1,2 +1,2 @@
-*   User's Guide
-    *   [Overview](home)
+*   Wiki
+    *   [Introduction](home)
