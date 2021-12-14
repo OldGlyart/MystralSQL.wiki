@@ -225,3 +225,65 @@ future.whenComplete((unused, exception) -> {
 
 ```
 
+### OrElseGet queries
+
+As told in the Javadoc, forObject query methods throw an IncorrectDataSizeException if the query doesn't return exactly one result.  
+
+Knowing this, you may still want to retrieve one (and only one) result, even if it's nullable.  
+We created an "orElseGet" version, which allows you to trap that exception by implementing a [Supplier](https://docs.oracle.com/javase/8/docs/api/java/util/function/Supplier.html). If the query return a null result, such implementation will supply the specified return value.  
+
+Attention: if the query returns more than 1 result, Mystral will throw an IncorrectDataSizeException.
+
+```java
+String sql = "SELECT * FROM users WHERE id = ?";
+Integer[] args = new Integer[] {1};
+Supplier<User> sup = () -> new User(Integer.MIN_VALUE, null); // A default object
+CompletableFuture<User> future = asyncDb.queryForObjectOrElseGet(sql, args, (resultSet, rowNumber) -> {
+    return new User(resultSet.getInt(1), resultSet.getString(2));
+}, sup, Types.INTEGER, Types.INTEGER);
+
+// Same logic as before
+future.whenComplete((user, exception) -> {
+    if (exception != null) {
+        // you can handle the error
+        return;
+    }
+    // Warning: the supplier return value may be null
+    if (user != null) {
+        if (user.getId() == Integer.MIN_VALUE) {
+            // User from supplier
+        } else {
+            // An existing user
+        }
+    }
+});
+```
+
+Such technique is valid with "queryForList" methods too.
+
+```java
+CompletableFuture<List<User>> future = asyncDb.queryForList("SELECT * FROM users", (resultSet, rowNumber) -> {
+    /* We use this ResultSetRowMapper implementation to work with ResultSet's rows.
+    *  For example, if we want to get users with 0 score only we can do the following:
+    */
+    if (resultSet.getInt("score") == 0) {
+        User user = new User();
+        user.setId(resultSet.getInt("id"));
+        user.setName(resultSet.getString("name"));
+        return user;
+    }
+    return null;
+}, ArrayList::new); // instead of a new empty list, you could use another user list
+
+// Just wait for the query to complete. When it's time, whenComplete method is executed
+future.whenComplete((users, exception) -> {
+    if (exception != null) {
+        // you can handle the error
+        return;
+    }
+    // "users" is the list of results, extracted from ResultSet with ResultSetRowMapper (users with 0 score)
+    // note that the list can be empty, but it could be null too. It depends on the supplier implementation
+    for (User user : users) 
+        player.sendMessage(user.getId() + " - " + user.getName());
+});
+```
