@@ -227,7 +227,7 @@ future.whenComplete((unused, exception) -> {
 
 ### OrElseGet queries
 
-As told in the Javadoc, forObject query methods throw an IncorrectDataSizeException if the query doesn't return exactly one result.  
+As told in the Javadoc, "forObject" query methods throw an IncorrectDataSizeException if the query doesn't return exactly one result.  
 
 Knowing this, you may still want to retrieve one (and only one) result, even if it's nullable.  
 We created an "orElseGet" version, which allows you to trap that exception by implementing a [Supplier](https://docs.oracle.com/javase/8/docs/api/java/util/function/Supplier.html). If the query return a null result, such implementation will supply the specified return value.  
