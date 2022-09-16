@@ -10,7 +10,7 @@
     <dependency>
         <groupId>com.github.glyart</groupId>
         <artifactId>mystral</artifactId>
-        <version>1.4.4-SNAPSHOT</version>
+        <version>1.4.5-SNAPSHOT</version>
     </dependency>
 </dependencies>
 ```
